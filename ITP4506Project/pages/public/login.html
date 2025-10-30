@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>玩具定制系统</h1>
+    </header>
+
+    <main>
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>用户登录</h2>
+                <div class="role-toggle">
+                    <span id="customer-toggle" class="role-active" onclick="toggleRole('customer')">客户</span>
+                    <span id="sales-toggle" onclick="toggleRole('salesperson')">销售人员</span>
+                </div>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="email">邮箱地址 *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码 *</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn-primary">登录</button>
+                </div>
+
+                <div class="form-footer">
+                    <p>还没有账号？<a href="register.html">立即注册</a></p>
+                </div>
+            </form>
+
+            <div id="error-message" class="error-message" style="display: none;"></div>
+        </div>
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+    // 初始化角色为客户
+    let currentRole = 'customer';
+
+    function toggleRole(role) {
+        currentRole = role;
+
+        if (role === 'customer') {
+            $('#customer-toggle').addClass('role-active');
+            $('#sales-toggle').removeClass('role-active');
+        } else {
+            $('#sales-toggle').addClass('role-active');
+            $('#customer-toggle').removeClass('role-active');
+        }
+    }
+
+    $(document).ready(function() {
+        $('#login-form').on('submit', function(e) {
+            e.preventDefault();
+
+            const email = $('#email').val();
+            const password = $('#password').val();
+
+            // 调用 authManager.login() 方法
+            authManager.login(email, password, currentRole).then(result => {
+                if (result.success) {
+                    // 登录成功，跳转到对应页面
+                    if (currentRole === 'customer') {
+                        window.location.href = '../customer/browse-toys.html';
+                    } else {
+                        window.location.href = '../salesperson/orders.html';
+                    }
+                } else {
+                    // 登录失败，显示错误信息
+                    $('#error-message').text(result.message).show();
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

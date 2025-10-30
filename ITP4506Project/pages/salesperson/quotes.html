@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报价管理 - 玩具定制系统</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-top">
+            <h1>玩具定制系统</h1>
+            <div class="user-info">
+                <span id="welcome-message">欢迎，销售人员</span>
+                <a href="#" id="logout-link" class="nav-link">退出登录</a>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <a href="orders.html">订单管理</a>
+            <a href="quotes.html" class="nav-active">报价管理</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="quotes-container">
+            <div class="page-header">
+                <h2>报价申请管理</h2>
+                <p>查看和处理客户的报价申请</p>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="status-filter">状态:</label>
+                    <select id="status-filter" class="filter-select">
+                        <option value="all">全部</option>
+                        <option value="待处理">待处理</option>
+                        <option value="处理中">处理中</option>
+                        <option value="已生成报价">已生成报价</option>
+                        <option value="客户确认">客户确认</option>
+                        <option value="客户拒绝">客户拒绝</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>时间范围:</label>
+                    <input type="date" id="date-start" class="date-input">
+                    <span class="date-separator">至</span>
+                    <input type="date" id="date-end" class="date-input">
+                </div>
+            </div>
+
+            <div class="quotes-list" id="quotes-list">
+                <!-- 报价申请列表将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 报价详情模态框 -->
+<div id="quote-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="modal-body">
+            <h3>报价详情</h3>
+            <div id="quote-detail-content">
+                <!-- 报价详情将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/quote.js"></script>
+<script src="../../assets/js/sales.js"></script>
+<script>
+    $(document).ready(function() {
+        // 检查用户登录状态
+        if (!authManager.isLoggedIn()) {
+            window.location.href = '../public/login.html';
+            return;
+        }
+
+        // 显示欢迎信息
+        const currentUser = authManager.getCurrentUser();
+        $('#welcome-message').text(`欢迎，${currentUser.name}`);
+
+        // 初始化页面
+        initializeQuotesPage();
+
+        // 绑定事件
+        $('#logout-link').on('click', function(e) {
+            e.preventDefault();
+            authManager.logout();
+            window.location.href = '../public/login.html';
+        });
+
+        // 绑定筛选事件
+        $('#status-filter').on('change', function() {
+            filterQuotes();
+        });
+
+        // 绑定日期筛选事件
+        $('#date-start, #date-end').on('change', function() {
+            filterQuotes();
+        });
+
+        // 绑定模态框事件
+        $('.close').on('click', function() {
+            $('#quote-modal').hide();
+        });
+
+        $(window).on('click', function(event) {
+            if (event.target.id === 'quote-modal') {
+                $('#quote-modal').hide();
+            }
+        });
+    });
+
+    // 初始化报价管理页面
+    function initializeQuotesPage() {
+        loadAndDisplayQuotes();
+    }
+
+    // 加载并显示报价
+    function loadAndDisplayQuotes() {
+        quoteManager.loadQuotes().then(() => {
+            const quotes = quoteManager.getAllQuotes();
+            renderQuotes(quotes);
+        });
+    }
+
+    // 渲染报价列表
+    function renderQuotes(quotes) {
+        const container = $('#quotes-list');
+        container.empty();
+
+        if (quotes.length === 0) {
+            container.html('<p class="no-quotes">暂无报价申请</p>');
+            return;
+        }
+
+        quotes.forEach(quote => {
+            const quoteDate = new Date(quote.createdAt);
+            const formattedDate = quoteDate.toLocaleDateString('zh-CN');
+
+            const quoteElement = `
+                    <div class="quote-card" data-quote-id="${quote.quoteId}">
+                        <div class="quote-header">
+                            <div class="quote-info">
+                                <h4>报价号: ${quote.quoteId}</h4>
+                                <p>客户: ${quote.customerName}</p>
+                                <p>申请时间: ${formattedDate}</p>
+                            </div>
+                            <div class="quote-status status-${quote.status}">
+                                ${quote.status}
+                            </div>
+                        </div>
+                        <div class="quote-summary">
+                            <div class="quote-items-preview">
+                                ${quote.customization.map(item => `${item.name} × ${item.quantity}`).join(', ')}
+                            </div>
+                            <div class="quote-amount">
+                                预估价格: HK$${quote.estimatedPrice.toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="quote-actions">
+                            <button class="btn-secondary view-detail-btn" data-quote-id="${quote.quoteId}">
+                                查看详情
+                            </button>
+                            ${quote.status === '待处理' ? `
+                                <button class="btn-primary process-btn" data-quote-id="${quote.quoteId}">
+                                    处理报价
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            container.append(quoteElement);
+        });
+
+        // 绑定查看详情事件
+        $('.view-detail-btn').on('click', function() {
+            const quoteId = $(this).data('quote-id');
+            showQuoteDetail(quoteId);
+        });
+
+        // 绑定处理报价事件
+        $('.process-btn').on('click', function() {
+            const quoteId = $(this).data('quote-id');
+            processQuote(quoteId);
+        });
+    }
+
+    // 按条件筛选报价
+    function filterQuotes() {
+        const status = $('#status-filter').val();
+        const startDate = $('#date-start').val();
+        const endDate = $('#date-end').val();
+
+        quoteManager.loadQuotes().then(() => {
+            let filteredQuotes = quoteManager.getAllQuotes();
+
+            if (status !== 'all') {
+                filteredQuotes = filteredQuotes.filter(quote => quote.status === status);
+            }
+
+            if (startDate) {
+                filteredQuotes = filteredQuotes.filter(quote => {
+                    const quoteDate = new Date(quote.createdAt);
+                    const start = new Date(startDate);
+                    return quoteDate >= start;
+                });
+            }
+
+            if (endDate) {
+                filteredQuotes = filteredQuotes.filter(quote => {
+                    const quoteDate = new Date(quote.createdAt);
+                    const end = new Date(endDate);
+                    return quoteDate <= end;
+                });
+            }
+
+            renderQuotes(filteredQuotes);
+        });
+    }
+
+    // 显示报价详情
+    function showQuoteDetail(quoteId) {
+        quoteManager.loadQuotes().then(() => {
+            const quote = quoteManager.getQuoteById(quoteId);
+            if (!quote) return;
+
+            const quoteDate = new Date(quote.createdAt);
+            const formattedDate = quoteDate.toLocaleDateString('zh-CN');
+
+            const detailContent = `
+                    <div class="quote-detail">
+                        <div class="detail-section">
+                            <h4>报价信息</h4>
+                            <p><strong>报价号:</strong> ${quote.quoteId}</p>
+                            <p><strong>客户姓名:</strong> ${quote.customerName}</p>
+                            <p><strong>申请时间:</strong> ${formattedDate}</p>
+                            <p><strong>当前状态:</strong> <span class="status-${quote.status}">${quote.status}</span></p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>定制需求</h4>
+                            ${quote.customization.map(item => `
+                                <div class="item-detail">
+                                    <p><strong>商品名称:</strong> ${item.name}</p>
+                                    <p><strong>数量:</strong> ${item.quantity}</p>
+                                    <p><strong>尺寸:</strong> ${item.dimensions}</p>
+                                    <p><strong>颜色:</strong> ${item.color}</p>
+                                    <p><strong>材质:</strong> ${item.material}</p>
+                                    <p><strong>其他要求:</strong> ${item.notes || '无'}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>预估报价</h4>
+                            <p><strong>预估价格:</strong> HK$${quote.estimatedPrice.toFixed(2)}</p>
+                            <p><strong>预估配送时间:</strong> ${quote.estimatedDelivery}</p>
+                            <p><strong>付款方式:</strong> ${quote.paymentMethod}</p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>沟通记录</h4>
+                            ${quote.communication.map(msg => `
+                                <div class="message-item">
+                                    <p><strong>${msg.sender}:</strong> ${msg.content}</p>
+                                    <p class="message-time">${msg.timestamp}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+            $('#quote-detail-content').html(detailContent);
+            $('#quote-modal').show();
+        });
+    }
+
+    // 处理报价
+    function processQuote(quoteId) {
+        // 这里可以跳转到报价处理页面
+        window.location.href = `quote-process.html?quoteId=${quoteId}`;
+    }
+</script>
+</body>
+</html>

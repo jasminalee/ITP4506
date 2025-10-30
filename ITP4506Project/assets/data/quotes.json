@@ -1,0 +1,29 @@
+[
+  {
+    "quoteId": "QUOTE001",
+    "customerId": 1,
+    "customerName": "张三",
+    "customization": [
+      {
+        "name": "定制毛绒熊",
+        "quantity": 1,
+        "dimensions": "30cm x 25cm",
+        "color": "红色",
+        "material": "优质毛绒面料",
+        "notes": "请在胸前绣上名字"
+      }
+    ],
+    "estimatedPrice": 350.00,
+    "estimatedDelivery": "2025-10-25",
+    "paymentMethod": "信用卡",
+    "status": "待处理",
+    "createdAt": "2025-10-15T10:30:00Z",
+    "communication": [
+      {
+        "sender": "客户",
+        "content": "请问这个玩具能加急吗？",
+        "timestamp": "2025-10-15T10:30:00Z"
+      }
+    ]
+  }
+]

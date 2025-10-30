@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toy Collection - Smile & Sunshine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/optimized-common.css">
+    <link rel="stylesheet" href="../../assets/css/optimized-order.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="../../index.html" class="logo">
+                    <img src="../../assets/images/logo.png" alt="Smile & Sunshine">
+                </a>
+                
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="toy-browse.html" class="active">Toys</a></li>
+                        <li><a href="wishlist.html">Wishlist</a></li>
+                        <li><a href="order-track.html">Orders</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="header-actions">
+                    <a href="wishlist.html" class="action-btn wishlist-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3L14.59 8.26L20.5 9.27L16.25 13.14L17.5 19.02L12 16.27L6.5 19.02L7.75 13.14L3.5 9.27L9.41 8.26L12 3Z" stroke="#343A40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="badge" id="wishlist-count">0</span>
+                    </a>
+                    <div class="user-menu">
+                        <button class="user-btn">
+                            <img src="../../assets/images/user-avatar.png" alt="User">
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="#" class="dropdown-item">My Account</a>
+                            <a href="#" class="dropdown-item logout-btn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 页面标题与筛选器 -->
+            <div class="page-header">
+                <h1>Our Toy Collection</h1>
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search toys...">
+                        <button class="search-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="#868E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M21 21L16.65 16.65" stroke="#868E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <select class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="wooden">Wooden Toys</option>
+                        <option value="plush">Plush Toys</option>
+                        <option value="electronic">Electronic Toys</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 玩具网格 -->
+            <div class="toy-grid" id="toy-grid">
+                <!-- 玩具卡片将通过JS动态生成 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="../../assets/images/logo-white.png" alt="Smile & Sunshine">
+                    <p>Bringing joy to children since 2005</p>
+                </div>
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h4>Shop</h4>
+                        <ul>
+                            <li><a href="toy-browse.html">All Toys</a></li>
+                            <li><a href="#">New Arrivals</a></li>
+                            <li><a href="#">Best Sellers</a></li>
+                        </ul>
+                    </div>
+                    <div class="link-group">
+                        <h4>Support</h4>
+                        <ul>
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">FAQs</a></li>
+                            <li><a href="#">Shipping Policy</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Smile & Sunshine. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 添加成功提示 -->
+    <div class="notification" id="notification">
+        <p>Added to wishlist!</p>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="../../assets/js/sales.js"></script>
+</body>
+</html>

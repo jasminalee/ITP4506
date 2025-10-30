@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 玩具定制系统</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-top">
+            <h1>玩具定制系统</h1>
+            <div class="user-info">
+                <span id="welcome-message">欢迎，销售人员</span>
+                <a href="#" id="logout-link" class="nav-link">退出登录</a>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <a href="orders.html" class="nav-active">订单管理</a>
+            <a href="quotes.html">报价管理</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="orders-container">
+            <div class="page-header">
+                <h2>订单管理</h2>
+                <p>查看和处理客户订单</p>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="status-filter">状态:</label>
+                    <select id="status-filter" class="filter-select">
+                        <option value="all">全部订单</option>
+                        <option value="待支付">待支付</option>
+                        <option value="处理中">处理中</option>
+                        <option value="已发货">已发货</option>
+                        <option value="已完成">已完成</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="date-start">时间范围:</label>
+                    <input type="date" id="date-start" class="date-input">
+                    <span class="date-separator">至</span>
+                    <input type="date" id="date-end" class="date-input">
+                </div>
+            </div>
+
+            <div class="orders-list" id="orders-list">
+                <!-- 订单列表将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 订单详情模态框 -->
+<div id="order-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="modal-body">
+            <h3>订单详情</h3>
+            <div id="order-detail-content">
+                <!-- 订单详情将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/quote.js"></script>
+<script src="../../assets/js/sales.js"></script>
+<script>
+    $(document).ready(function() {
+        // 检查用户登录状态
+        if (!authManager.isLoggedIn()) {
+            window.location.href = '../public/login.html';
+            return;
+        }
+
+        // 显示欢迎信息
+        const currentUser = authManager.getCurrentUser();
+        $('#welcome-message').text(`欢迎，${currentUser.name}`);
+
+        // 初始化页面
+        initializeOrdersPage();
+
+        // 绑定事件
+        $('#logout-link').on('click', function(e) {
+            e.preventDefault();
+            authManager.logout();
+            window.location.href = '../public/login.html';
+        });
+
+        // 绑定筛选事件
+        $('#status-filter').on('change', function() {
+            filterOrders();
+        });
+
+        // 绑定日期筛选事件
+        $('#date-start, #date-end').on('change', function() {
+            filterOrders();
+        });
+
+        // 绑定模态框事件
+        $('.close').on('click', function() {
+            $('#order-modal').hide();
+        });
+
+        $(window).on('click', function(event) {
+            if (event.target.id === 'order-modal') {
+                $('#order-modal').hide();
+            }
+        });
+    });
+
+    // 初始化订单管理页面
+    function initializeOrdersPage() {
+        loadAndDisplayOrders();
+    }
+
+    // 加载并显示订单
+    function loadAndDisplayOrders() {
+        salesManager.loadOrders().then(() => {
+            const orders = salesManager.getAllOrders();
+            renderOrders(orders);
+        });
+    }
+
+    // 渲染订单列表
+    function renderOrders(orders) {
+        const container = $('#orders-list');
+        container.empty();
+
+        if (orders.length === 0) {
+            container.html('<p class="no-orders">暂无订单记录</p>');
+            return;
+        }
+
+        orders.forEach(order => {
+            const orderDate = new Date(order.orderDate);
+            const deliveryDate = new Date(order.estimatedDelivery);
+            const formattedOrderDate = orderDate.toLocaleDateString('zh-CN');
+            const formattedDeliveryDate = deliveryDate.toLocaleDateString('zh-CN');
+
+            const orderElement = `
+                    <div class="order-card" data-order-id="${order.orderId}">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h4>订单号: ${order.orderId}</h4>
+                                <p>客户: ${order.customerName}</p>
+                                <p>下单时间: ${formattedOrderDate}</p>
+                            </div>
+                            <div class="order-status status-${order.status}">
+                                ${order.status}
+                            </div>
+                        </div>
+                        <div class="order-summary">
+                            <div class="order-items-preview">
+                                ${order.items.map(item => `${item.name} × ${item.quantity}`).join(', ')}
+                            </div>
+                            <div class="order-amount">
+                                总计: HK$${order.totalAmount.toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="order-actions">
+                            <button class="btn-secondary view-detail-btn" data-order-id="${order.orderId}">
+                                查看详情
+                            </button>
+                            ${order.status !== '已完成' ? `
+                                <button class="btn-primary update-status-btn" data-order-id="${order.orderId}">
+                                    更新状态
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            container.append(orderElement);
+        });
+
+        // 绑定查看详情事件
+        $('.view-detail-btn').on('click', function() {
+            const orderId = $(this).data('order-id');
+            showOrderDetail(orderId);
+        });
+
+        // 绑定更新状态事件
+        $('.update-status-btn').on('click', function() {
+            const orderId = $(this).data('order-id');
+            updateOrderStatus(orderId);
+        });
+    }
+
+    // 按条件筛选订单
+    function filterOrders() {
+        const status = $('#status-filter').val();
+        const startDate = $('#date-start').val();
+        const endDate = $('#date-end').val();
+
+        salesManager.loadOrders().then(() => {
+            let filteredOrders = salesManager.getAllOrders();
+
+            if (status !== 'all') {
+                filteredOrders = filteredOrders.filter(order => order.status === status);
+            }
+
+            if (startDate) {
+                filteredOrders = filteredOrders.filter(order => {
+                    const orderDate = new Date(order.orderDate);
+                    const start = new Date(startDate);
+                    return orderDate >= start;
+                });
+            }
+
+            if (endDate) {
+                filteredOrders = filteredOrders.filter(order => {
+                    const orderDate = new Date(order.orderDate);
+                    const end = new Date(endDate);
+                    return orderDate <= end;
+                });
+            }
+
+            renderOrders(filteredOrders);
+        });
+    }
+
+    // 显示订单详情
+    function showOrderDetail(orderId) {
+        salesManager.loadOrders().then(() => {
+            const order = salesManager.getOrderById(orderId);
+            if (!order) return;
+
+            const orderDate = new Date(order.orderDate);
+            const deliveryDate = new Date(order.estimatedDelivery);
+            const formattedOrderDate = orderDate.toLocaleDateString('zh-CN');
+            const formattedDeliveryDate = deliveryDate.toLocaleDateString('zh-CN');
+
+            const detailContent = `
+                    <div class="order-detail">
+                        <div class="detail-section">
+                            <h4>订单信息</h4>
+                            <p><strong>订单号:</strong> ${order.orderId}</p>
+                            <p><strong>客户姓名:</strong> ${order.customerName}</p>
+                            <p><strong>下单时间:</strong> ${formattedOrderDate}</p>
+                            <p><strong>订单状态:</strong> <span class="status-${order.status}">${order.status}</span></p>
+                            ${order.trackingNumber ? `<p><strong>物流单号:</strong> ${order.trackingNumber}</p>` : ''}
+                            <p><strong>预计送达:</strong> ${formattedDeliveryDate}</p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>商品信息</h4>
+                            ${order.items.map(item => `
+                                <div class="item-detail">
+                                    <p><strong>商品名称:</strong> ${item.name}</p>
+                                    <p><strong>单价:</strong> HK$${item.price.toFixed(2)}</p>
+                                    <p><strong>数量:</strong> ${item.quantity}</p>
+                                    <p><strong>小计:</strong> HK$${(item.price * item.quantity).toFixed(2)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>配送信息</h4>
+                            <p><strong>收货地址:</strong> ${order.shippingAddress}</p>
+                            <p><strong>支付方式:</strong> ${order.paymentMethod}</p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>费用总计</h4>
+                            <p class="total-amount">HK$${order.totalAmount.toFixed(2)}</p>
+                        </div>
+                    </div>
+                `;
+
+            $('#order-detail-content').html(detailContent);
+            $('#order-modal').show();
+        });
+    }
+
+    // 更新订单状态
+    function updateOrderStatus(orderId) {
+        // 这里可以跳转到订单处理页面
+        window.location.href = `order-process.html?orderId=${orderId}`;
+    }
+</script>
+</body>
+</html>

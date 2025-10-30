@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "name": "经典泰迪熊",
+    "price": 299.00,
+    "image": "teddy-bear.jpg",
+    "category": "毛绒玩具",
+    "material": "优质毛绒面料",
+    "description": "经典泰迪熊，采用优质毛绒面料制作，手感柔软舒适，是送礼和收藏的绝佳选择。"
+  },
+  {
+    "id": 2,
+    "name": "木质拼图火车",
+    "price": 189.00,
+    "image": "wooden-train.jpg",
+    "category": "益智玩具",
+    "material": "天然木材",
+    "description": "环保木质拼图火车，锻炼孩子动手能力和逻辑思维，安全无毒。"
+  },
+  {
+    "id": 3,
+    "name": "遥控赛车",
+    "price": 359.00,
+    "image": "rc-car.jpg",
+    "category": "遥控玩具",
+    "material": "ABS塑料",
+    "description": "高性能遥控赛车，2.4GHz遥控器，高速电机，适合各个年龄段的玩家。"
+  },
+  {
+    "id": 4,
+    "name": "积木城堡",
+    "price": 429.00,
+    "image": "lego-castle.jpg",
+    "category": "积木玩具",
+    "material": "ABS塑料",
+    "description": "大型积木城堡套装，包含超过1000个零件，激发创造力和想象力。"
+  },
+  {
+    "id": 5,
+    "name": "音乐钢琴毯",
+    "price": 269.00,
+    "image": "music-mat.jpg",
+    "category": "音乐玩具",
+    "material": "防水布料",
+    "description": "互动音乐钢琴毯，踩踏不同区域发出不同音符，寓教于乐。"
+  },
+  {
+    "id": 6,
+    "name": "科学实验套装",
+    "price": 199.00,
+    "image": "science-kit.jpg",
+    "category": "教育玩具",
+    "material": "安全塑料",
+    "description": "儿童科学实验套装，包含多种安全实验材料，培养科学兴趣。"
+  }
+]

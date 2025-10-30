@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玩具定制系统</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>欢迎来到玩具定制系统</h1>
+    </header>
+
+    <main>
+        <div class="role-selection">
+            <h2>请选择您的角色</h2>
+            <div class="role-buttons">
+                <button class="role-btn customer-btn" onclick="selectRole('customer')">
+                    <h3>我是客户</h3>
+                    <p>浏览玩具、下单购买、跟踪订单</p>
+                </button>
+                <button class="role-btn sales-btn" onclick="selectRole('salesperson')">
+                    <h3>我是销售人员</h3>
+                    <p>处理订单、生成报价、管理客户</p>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function selectRole(role) {
+        if (role === 'customer') {
+            window.location.href = 'pages/public/login.html';
+        } else {
+            window.location.href = 'pages/public/login.html';
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>玩具定制系统</h1>
+    </header>
+
+    <main>
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>用户注册</h2>
+                <div class="role-toggle">
+                    <span id="customer-toggle" class="role-active" onclick="toggleRole('customer')">客户</span>
+                    <span id="sales-toggle" onclick="toggleRole('salesperson')">销售人员</span>
+                </div>
+            </div>
+
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="name">姓名 *</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">邮箱地址 *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">手机号 *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码 *</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <!-- 销售人员专属字段 -->
+                <div id="staff-field" class="form-group" style="display: none;">
+                    <label for="staffNumber">员工编号 *</label>
+                    <input type="text" id="staffNumber" name="staffNumber" placeholder="格式：S+4位数字">
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                        <span>我同意服务条款和隐私政策 *</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn-primary">注册</button>
+                </div>
+
+                <div class="form-footer">
+                    <p>已有账号？<a href="login.html">立即登录</a></p>
+                </div>
+            </form>
+
+            <div id="error-message" class="error-message" style="display: none;"></div>
+            <div id="success-message" class="success-message" style="display: none;"></div>
+        </div>
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+    let currentRole = 'customer';
+
+    function toggleRole(role) {
+        currentRole = role;
+
+        if (role === 'customer') {
+            $('#customer-toggle').addClass('role-active');
+            $('#sales-toggle').removeClass('role-active');
+            $('#staff-field').hide();
+        } else {
+            $('#sales-toggle').addClass('role-active');
+            $('#customer-toggle').removeClass('role-active');
+            $('#staff-field').show();
+        }
+    }
+
+    $(document).ready(function() {
+        $('#register-form').on('submit', function(e) {
+            e.preventDefault();
+            registerUser();
+        });
+    });
+</script>
+</body>
+</html>

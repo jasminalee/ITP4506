@@ -1,0 +1,19 @@
+[
+    {
+        "id": 1,
+        "role": "customer",
+        "name": "张三",
+        "email": "zhangsan@example.com",
+        "phone": "91234567",
+        "password": "password123"
+    },
+    {
+        "id": 2,
+        "role": "salesperson",
+        "staffNumber": "S1234",
+        "name": "李四",
+        "email": "lisi@company.com",
+        "phone": "61234567",
+        "password": "salespass456"
+    }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "orderId": "ORD001",
+    "customerId": 1,
+    "customerName": "张三",
+    "items": [
+      {
+        "id": 1,
+        "name": "经典泰迪熊",
+        "price": 299.00,
+        "quantity": 1,
+        "options": {
+          "color": "棕色",
+          "size": "标准"
+        }
+      }
+    ],
+    "totalAmount": 299.00,
+    "status": "已发货",
+    "shippingAddress": "香港九龙区XX街道123号",
+    "paymentMethod": "信用卡",
+    "orderDate": "2025-10-15T10:30:00Z",
+    "estimatedDelivery": "2025-10-20T10:30:00Z",
+    "trackingNumber": "TRK123456789"
+  }
+]
